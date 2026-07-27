@@ -1243,7 +1243,7 @@ function Invoke-CommandHistoryPhase {
 
 function Export-JsonReport {
     param($Verified, $Unknown, $Threats, $MemoryResults)
-    $path = Join-Path $env:USERPROFILE "Desktop\VampCheatScanner-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').json"
+    $path = Join-Path $env:USERPROFILE "Downloads\VampCheatScanner-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').json"
     $report = @{
         Timestamp      = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
         Version        = $script:Config.Version

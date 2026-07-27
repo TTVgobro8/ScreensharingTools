@@ -1606,7 +1606,7 @@ function Main {
     Write-PhaseHeader -Text "GENERATING HTML REPORT" -Color White
 
     $html = Build-HtmlReport -Verified $verifiedMods -Unknown $unknownMods -Threats $threats -MemoryResultsByPid $memoryResults
-    $reportPath = Join-Path $env:USERPROFILE "Desktop\VampCheatScanner-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').html"
+    $reportPath = Join-Path $env:USERPROFILE "Downloads\VampCheatScanner-Report-$(Get-Date -Format 'yyyyMMdd-HHmmss').html"
     $html | Out-File -FilePath $reportPath -Encoding UTF8
 
     Write-Host "   [OK] HTML report saved to: $reportPath" -ForegroundColor Green

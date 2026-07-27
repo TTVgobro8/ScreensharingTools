@@ -7,13 +7,6 @@ param(
     [switch]$ExportReport
 )
 
-# ===========================================================================
-# Vamp Cheat Scanner + Live Memory String Scanner (Combined Edition)
-# - All detection phases from the original "Vamp Cheat Scanner"
-# - Plus a live javaw/java memory string scan (from the memory scanner tool)
-# - Final output is a single dark-dashboard HTML report that auto-opens
-# ===========================================================================
-
 $script:Config = @{
     AppName        = "Vamp Cheat Scanner"
     Version        = "4.0.0-combined"
@@ -35,9 +28,6 @@ try {
 $script:Findings = New-Object System.Collections.Generic.List[Object]
 $script:StartTime = Get-Date
 
-# ------------------------------------------------------------------------
-# Layout constants for console box drawing
-# ------------------------------------------------------------------------
 $script:UI = @{
     Width = 74
     TL = [char]0x2554 ; TR = [char]0x2557 ; BL = [char]0x255A ; BR = [char]0x255D
@@ -77,9 +67,6 @@ function Write-DoubleBoxTop    { Write-Host ("  $($script:UI.TL)" + ($script:UI.
 function Write-DoubleBoxBottom { Write-Host ("  $($script:UI.BL)" + ($script:UI.H.ToString() * ($script:UI.Width + 2)) + "$($script:UI.BR)") -ForegroundColor DarkRed }
 function Write-DoubleBoxDivider { Write-Host ("  $($script:UI.ML)" + ($script:UI.H.ToString() * ($script:UI.Width + 2)) + "$($script:UI.MR)") -ForegroundColor DarkRed }
 
-# ------------------------------------------------------------------------
-# Signature databases
-# ------------------------------------------------------------------------
 $script:CheatClientNames = @(
     "wurst", "impact", "meteor-client", "meteorclient", "future-client",
     "sigma5", "sigma", "aristois", "rusherhack", "salhack", "kamiblue",
@@ -192,9 +179,6 @@ function Get-SignatureRisk {
     return $null
 }
 
-# ------------------------------------------------------------------------
-# Memory scanner search terms (from the standalone memory scanner tool)
-# ------------------------------------------------------------------------
 $script:MemorySearchTerms = @(
     "Autototem", "Auto crystal", "Cw crystal", "Anchor macro", "Anchormacro",
     "Auto anchor", "TriggerBot", "AutoDhand", "SlientAim", "AutoInventoryTotem",
@@ -202,9 +186,6 @@ $script:MemorySearchTerms = @(
 )
 $script:MemoryMinStringLength = 4
 
-# ------------------------------------------------------------------------
-# Native interop for live process memory string scanning
-# ------------------------------------------------------------------------
 $memScanCsharp = @"
 using System;
 using System.Collections.Generic;
@@ -406,9 +387,6 @@ function HtmlEncode {
     return $Text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace('"', "&quot;")
 }
 
-# ------------------------------------------------------------------------
-# Minecraft process / mods folder discovery
-# ------------------------------------------------------------------------
 function Get-RunningMinecraftInstances {
     $javaProcs = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^java(w)?$' }
     $instances = @()
@@ -450,11 +428,7 @@ function Get-RunningMinecraftInstances {
         }
     }
 
-    # Dedupe: different java-family PIDs (e.g. a bootstrap process and the
-    # real game process, or a launcher's own JVM) can resolve to the exact
-    # same game directory. That's one real instance, not two - collapse
-    # them so the user isn't asked to pick between "duplicates" of the
-    # same install.
+
     $deduped = @($instances | Group-Object {
         $resolved = (Resolve-Path -LiteralPath $_.GameDir -ErrorAction SilentlyContinue).Path
         if ($resolved) { $resolved.ToLower() } else { $_.GameDir.ToLower() }
@@ -575,9 +549,6 @@ function Get-MinecraftStartTime {
     return $null
 }
 
-# ------------------------------------------------------------------------
-# Phase 1: System Checker
-# ------------------------------------------------------------------------
 function Invoke-SystemCheckerPhase {
     Write-PhaseHeader -Text ("PHASE 1 / {0}  -  SYSTEM CHECKER" -f $script:Config.TotalPhases)
 
@@ -686,9 +657,6 @@ function Get-ModrinthProject {
     return $null
 }
 
-# ------------------------------------------------------------------------
-# Phase 2: Jar Parser & Mod Verification
-# ------------------------------------------------------------------------
 function Invoke-JarParserPhase {
     param([string]$Path)
     Write-PhaseHeader -Text ("PHASE 2 / {0}  -  JAR PARSER & MOD VERIFICATION" -f $script:Config.TotalPhases)
@@ -796,9 +764,6 @@ function Test-EmbeddedJars {
     return @($threats)
 }
 
-# ------------------------------------------------------------------------
-# Phase 3: Deep Threat Scan
-# ------------------------------------------------------------------------
 function Invoke-DeepThreatScanPhase {
     param($UnknownMods)
     Write-PhaseHeader -Text ("PHASE 3 / {0}  -  DEEP THREAT SCAN" -f $script:Config.TotalPhases)
@@ -855,9 +820,6 @@ function Invoke-DeepThreatScanPhase {
     return @($threats)
 }
 
-# ------------------------------------------------------------------------
-# Phase 4: Hidden Files in Mods Folder
-# ------------------------------------------------------------------------
 function Invoke-HiddenModFilesPhase {
     param([string]$ModsPath)
     Write-PhaseHeader -Text ("PHASE 4 / {0}  -  HIDDEN FILES IN MODS FOLDER" -f $script:Config.TotalPhases)
@@ -896,9 +858,6 @@ function Invoke-HiddenModFilesPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 5: Cheat-Client Folder Scan
-# ------------------------------------------------------------------------
 function Invoke-CheatFolderScanPhase {
     Write-PhaseHeader -Text ("PHASE 5 / {0}  -  CHEAT-CLIENT FOLDER SCAN" -f $script:Config.TotalPhases)
 
@@ -921,9 +880,6 @@ function Invoke-CheatFolderScanPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 6: BAM Parser (execution history)
-# ------------------------------------------------------------------------
 function Invoke-BamParserPhase {
     Write-PhaseHeader -Text ("PHASE 6 / {0}  -  BAM PARSER (EXECUTION HISTORY)" -f $script:Config.TotalPhases)
 
@@ -964,9 +920,6 @@ function Invoke-BamParserPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 7: Services & Process Check
-# ------------------------------------------------------------------------
 function Invoke-ServiceProcessPhase {
     Write-PhaseHeader -Text ("PHASE 7 / {0}  -  SERVICES & PROCESS CHECK" -f $script:Config.TotalPhases)
 
@@ -996,9 +949,6 @@ function Invoke-ServiceProcessPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 8: Fileless Bypass Detection
-# ------------------------------------------------------------------------
 function Invoke-FilelessBypassPhase {
     Write-PhaseHeader -Text ("PHASE 8 / {0}  -  FILELESS BYPASS DETECTION" -f $script:Config.TotalPhases)
 
@@ -1044,9 +994,6 @@ function Invoke-FilelessBypassPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 9: Macro / Automation Tool Scan
-# ------------------------------------------------------------------------
 function Invoke-MacroToolScanPhase {
     Write-PhaseHeader -Text ("PHASE 9 / {0}  -  MACRO / AUTOMATION TOOL SCAN" -f $script:Config.TotalPhases)
 
@@ -1080,9 +1027,6 @@ function Invoke-MacroToolScanPhase {
     }
 }
 
-# ------------------------------------------------------------------------
-# Phase 10: Live Memory String Scan (from the standalone memory scanner)
-# ------------------------------------------------------------------------
 function Invoke-MemoryStringScanPhase {
     Write-PhaseHeader -Text ("PHASE 10 / {0}  -  LIVE MEMORY STRING SCAN" -f $script:Config.TotalPhases)
 
@@ -1137,9 +1081,6 @@ function Invoke-MemoryStringScanPhase {
     return $resultsByPid
 }
 
-# ------------------------------------------------------------------------
-# Phase 11: Command History Analysis
-# ------------------------------------------------------------------------
 function Invoke-CommandHistoryPhase {
     Write-PhaseHeader -Text ("PHASE 11 / {0}  -  COMMAND HISTORY ANALYSIS" -f $script:Config.TotalPhases)
 
@@ -1262,9 +1203,6 @@ function Export-JsonReport {
     }
 }
 
-# ===========================================================================
-# HTML dashboard report builder
-# ===========================================================================
 function Build-HtmlReport {
     param($Verified, $Unknown, $Threats, $MemoryResultsByPid)
 
@@ -1291,7 +1229,6 @@ function Build-HtmlReport {
         "$($Threats.Count) flagged mod(s), $($actionableFindings.Count) system-level finding(s), $totalMemoryHits in-memory string hit(s)."
     }
 
-    # --- Verified mods panel -------------------------------------------------
     $verifiedHtml = ""
     if ($Verified.Count -gt 0) {
         $rows = ""
@@ -1309,7 +1246,6 @@ function Build-HtmlReport {
 "@
     }
 
-    # --- Jar threats panel ---------------------------------------------------
     $jarHtml = ""
     if ($Threats.Count -gt 0) {
         $rows = ""
@@ -1348,7 +1284,6 @@ function Build-HtmlReport {
 "@
     }
 
-    # --- System-level findings panel ----------------------------------------
     $sysHtml = ""
     if ($actionableFindings.Count -gt 0) {
         $rows = ""
@@ -1375,7 +1310,6 @@ function Build-HtmlReport {
 "@
     }
 
-    # --- Informational panel -------------------------------------------------
     $infoHtml = ""
     if ($infoFindings.Count -gt 0) {
         $rows = ""
@@ -1393,7 +1327,6 @@ function Build-HtmlReport {
 "@
     }
 
-    # --- Live memory scan panel(s) ------------------------------------------
     $memoryHtml = ""
     if ($MemoryResultsByPid.Keys.Count -gt 0) {
         foreach ($pidKey in $MemoryResultsByPid.Keys) {
